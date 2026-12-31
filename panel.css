@@ -1,0 +1,113 @@
+.clock-weather {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.clock-weather .minus {
+  margin-right: -0.15em;
+}
+
+.clock-weather .degree {
+  margin-left: -0.2em;
+}
+
+.clock-weather .weather {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.clock-weather .now {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.clock-weather .temperature {
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-light);
+  line-height: var(--leading-tight);
+  color: var(--fg-1);
+}
+
+.clock-weather .sky {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+  color: var(--fg-2);
+}
+
+.clock-weather .feels {
+  color: var(--fg-3);
+}
+
+.clock-weather .facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.clock-weather .facts dt {
+  color: var(--fg-3);
+}
+
+.clock-weather .facts dd {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 0;
+  color: var(--fg-2);
+}
+
+.clock-weather .figure,
+.clock-weather .facts dd {
+  font-family: var(--font-mono);
+}
+
+.clock-weather .facts .slash {
+  color: var(--fg-3);
+}
+
+.clock-weather .facts .words {
+  font-family: var(--font-ui);
+}
+
+.clock-weather .setup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.clock-weather .setup,
+.clock-weather .missing {
+  font-size: var(--text-sm);
+  color: var(--fg-2);
+}
+
+.clock-weather .setup p,
+.clock-weather .missing {
+  margin: 0;
+}
+
+.clock-weather .setup ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.clock-weather .setup code {
+  font-family: var(--font-mono);
+  color: var(--fg-1);
+  overflow-wrap: anywhere;
+  user-select: text;
+}

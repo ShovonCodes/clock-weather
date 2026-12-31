@@ -1,0 +1,15 @@
+{
+  "api": 2,
+  "name": "ShovonCodes",
+  "version": "1.0.0",
+  "title": "Weather",
+  "order": 10,
+  "size": "content",
+  "integrations": [
+    {
+      "integration": "open-meteo",
+      "actions": ["geocoding", "weather_forecast", "air_quality"],
+      "why": "Reads the weather and air quality for the city of your time zone."
+    }
+  ]
+}
