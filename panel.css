@@ -1,7 +1,28 @@
 .clock-weather {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+  --calm: light-dark(color-mix(in srgb, var(--ok) 70%, var(--fg-1)), var(--ok));
+  --hot-ink: light-dark(color-mix(in srgb, var(--warn) 65%, var(--fg-1)), var(--warn));
+  --spent: light-dark(color-mix(in srgb, var(--danger) 80%, var(--fg-1)), var(--danger));
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+
+.clock-weather [data-tone="ok"] {
+  --tone: var(--calm);
+}
+
+.clock-weather [data-tone="warn"] {
+  --tone: var(--hot-ink);
+}
+
+.clock-weather [data-tone="danger"] {
+  --tone: var(--spent);
+}
+
+.clock-weather .number {
+  font-family: var(--font-mono);
+  line-height: 1;
 }
 
 .clock-weather .minus {
@@ -12,72 +33,149 @@
   margin-left: -0.2em;
 }
 
-.clock-weather .weather {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+.clock-weather .reading {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--space-4);
 }
 
-.clock-weather .now {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+.clock-weather .face {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
 }
 
-.clock-weather .temperature {
+.clock-weather .face > * {
+  grid-area: 1 / 1;
+}
+
+.clock-weather .face svg {
+  width: 100%;
+  height: 100%;
+}
+
+.clock-weather .tick {
+  stroke: var(--line-1);
+  stroke-width: 2;
+}
+
+.clock-weather .tick[data-lit] {
+  stroke: var(--tone);
+}
+
+.clock-weather .figure {
   font-family: var(--font-mono);
-  font-size: var(--text-xl);
-  font-weight: var(--weight-light);
-  line-height: var(--leading-tight);
+  font-size: var(--text-base);
+  line-height: 1;
   color: var(--fg-1);
 }
 
-.clock-weather .sky {
+.clock-weather .temperature {
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  font-size: var(--text-sm);
-  line-height: var(--leading-tight);
-  color: var(--fg-2);
-}
-
-.clock-weather .feels {
-  color: var(--fg-3);
-}
-
-.clock-weather .facts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: var(--space-3);
-  row-gap: var(--space-1);
-  margin: 0;
-  font-size: var(--text-sm);
-}
-
-.clock-weather .facts dt {
-  color: var(--fg-3);
-}
-
-.clock-weather .facts dd {
-  display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  margin: 0;
-  color: var(--fg-2);
+  margin-top: 6px;
 }
 
-.clock-weather .figure,
-.clock-weather .facts dd {
-  font-family: var(--font-mono);
+.clock-weather .temperature .face {
+  width: 64px;
+  height: 64px;
 }
 
-.clock-weather .facts .slash {
-  color: var(--fg-3);
+.clock-weather .temperature .figure {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-light);
 }
 
-.clock-weather .facts .words {
-  font-family: var(--font-ui);
+.clock-weather .temperature .figure .number {
+  position: relative;
+}
+
+.clock-weather .temperature .figure .degree {
+  position: absolute;
+  left: 100%;
+}
+
+.clock-weather .temperature .figure .minus ~ .degree {
+  position: static;
+}
+
+.clock-weather .range {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  width: 100%;
+  margin-top: -9px;
+  line-height: var(--leading-tight);
+}
+
+.clock-weather .range > :last-child {
+  text-align: end;
+}
+
+.clock-weather .column {
+  display: flex;
+  flex-direction: column;
+}
+
+.clock-weather .column:first-child {
+  min-width: 0;
+}
+
+.clock-weather .sky {
+  line-height: calc(var(--text-sm) * 1.4);
+}
+
+.clock-weather .top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.clock-weather .place {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  color: var(--fg-1);
+  text-overflow: ellipsis;
+}
+
+.clock-weather .rain {
+  color: var(--calm);
+}
+
+.clock-weather .air:not([data-tone="ok"]) {
+  color: var(--tone);
+}
+
+.clock-weather .dial:not([data-tone="ok"]) .figure {
+  color: light-dark(color-mix(in srgb, var(--tone) 75%, var(--fg-1)), var(--tone));
+}
+
+.clock-weather .dials {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: auto;
+}
+
+.clock-weather .dial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 44px;
+}
+
+.clock-weather .dial:not([data-tone="ok"]) .face {
+  background: radial-gradient(circle, color-mix(in srgb, var(--tone) 24%, transparent), transparent 62%);
+}
+
+.clock-weather .label {
+  margin-top: -7px;
+  line-height: var(--leading-tight);
+}
+
+.clock-weather .fetched {
+  margin-top: var(--space-2);
 }
 
 .clock-weather .setup {
@@ -90,6 +188,7 @@
 .clock-weather .missing {
   font-size: var(--text-sm);
   color: var(--fg-2);
+  white-space: normal;
 }
 
 .clock-weather .setup p,

@@ -1,6 +1,6 @@
 import type { PanelIntegrations, PanelProps, PanelStore, PanelSummaryPart } from "@infinitary/contracts";
-import { MicroLabel, StatusDot } from "@infinitary/ui";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Dial, Ring } from "./dial";
 import { type Missing, keepWeatherCurrent } from "./open-meteo";
 import { type AirQuality, type Conditions, type Weather, atNow } from "./reading";
 import {
@@ -13,6 +13,7 @@ import {
   fetchedOf,
   rainChanceOf,
   roundDegrees,
+  shareOfDay,
   skyOf,
 } from "./weather";
 import styles from "./panel.css";
@@ -76,7 +77,7 @@ function summaryOf(conditions: Conditions | null, air: AirQuality | null): Panel
 function Degrees({ celsius }: { celsius: number }) {
   const rounded = roundDegrees(celsius);
   return (
-    <span>
+    <span className="number">
       {rounded < 0 && <span className="minus">{"−"}</span>}
       {Math.abs(rounded)}
       <span className="degree">°</span>
@@ -84,67 +85,87 @@ function Degrees({ celsius }: { celsius: number }) {
   );
 }
 
-function Stat({ label, children }: { label: string; children: ReactNode }) {
+type Today = Weather["days"][number];
+
+function temperatureWords(conditions: Conditions, today?: Today): string {
+  const now = `Now ${degrees(conditions.temperature)}, feels like ${degrees(conditions.feelsLike)}`;
+  return today ? `${now}, today ${degrees(today.low)} to ${degrees(today.high)}` : now;
+}
+
+function TemperatureDial({ conditions, today }: { conditions: Conditions; today?: Today }) {
+  const says = temperatureWords(conditions, today);
   return (
-    <>
-      <dt>{label}</dt>
-      <dd>{children}</dd>
-    </>
+    <div className="temperature" data-tone="ok" role="img" aria-label={says} title={says}>
+      <div className="face">
+        <Ring size={64} ticks={45} tickLength={6} percent={today ? shareOfDay(conditions.temperature, today) : 0} />
+        <span className="figure">
+          <Degrees celsius={conditions.temperature} />
+        </span>
+      </div>
+      <div className="range">
+        <span>{today && <Degrees celsius={today.low} />}</span>
+        <span>
+          Feels <Degrees celsius={conditions.feelsLike} />
+        </span>
+        <span>{today && <Degrees celsius={today.high} />}</span>
+      </div>
+    </div>
   );
 }
 
-function AirQualityValue({ air }: { air: AirQuality }) {
+function AirDial({ air }: { air: AirQuality }) {
   const band = airBandOf(air.aqi);
+  const says = `Air quality index ${air.aqi}, ${band.words}, PM2.5 ${Math.round(air.pm25)} µg/m³`;
   return (
-    <>
-      <StatusDot tone={band.tone} label={band.words} nativeTitle={false} />
-      <span className="words">{band.words}</span>
-      <span title={`PM2.5 ${Math.round(air.pm25)} µg/m³`}>{air.aqi}</span>
-    </>
+    <Dial label="AQI" percent={air.aqi / 3} tone={band.tone} says={says}>
+      {air.aqi}
+    </Dial>
+  );
+}
+
+function AirWords({ air }: { air: AirQuality }) {
+  const { words, tone } = airBandOf(air.aqi);
+  return (
+    <span className="air" data-tone={tone}>
+      {words.endsWith("for some") ? words : `${words} air`}
+    </span>
   );
 }
 
 type WeatherNowProps = { weather: Weather; conditions: Conditions; air: AirQuality | null; now: number };
 
 function WeatherNow({ weather, conditions, air, now }: WeatherNowProps) {
-  const sky = skyOf(conditions.code);
-  const today = dayOf(weather.days, now);
   const rain = rainChanceOf(weather.rain, now);
+  const humidity = Math.round(conditions.humidity);
 
   return (
-    <section className="weather" aria-label={`Weather in ${weather.place}`}>
-      <MicroLabel>{weather.place}</MicroLabel>
-      <div className="now">
-        <span className="temperature">
-          <Degrees celsius={conditions.temperature} />
-        </span>
-        <span className="sky">
-          {sky && <span>{sky}</span>}
-          <span className="feels">
-            Feels like{" "}
-            <span className="figure">
-              <Degrees celsius={conditions.feelsLike} />
+    <section aria-label={`Weather in ${weather.place}`}>
+      <div className="reading">
+        <div className="column">
+          <div className="top">
+            <span className="place" title={weather.place}>
+              {weather.place}
             </span>
-          </span>
-        </span>
+            {rain !== undefined && rain >= RAIN_WORTH_SAYING && (
+              <span className="rain">
+                Rain <span className="number">{rain}%</span>
+              </span>
+            )}
+          </div>
+          <TemperatureDial conditions={conditions} today={dayOf(weather.days, now)} />
+        </div>
+        <div className="column">
+          <span className="sky">{skyOf(conditions.code)}</span>
+          {air && <AirWords air={air} />}
+          <div className="dials">
+            <Dial label="Humidity" percent={humidity} says={`Humidity ${humidity}%`}>
+              {humidity}
+            </Dial>
+            {air && <AirDial air={air} />}
+          </div>
+        </div>
       </div>
-      <dl className="facts">
-        {today && (
-          <Stat label="High and low">
-            <Degrees celsius={today.high} />
-            <span className="slash">/</span>
-            <Degrees celsius={today.low} />
-          </Stat>
-        )}
-        {rain !== undefined && rain >= RAIN_WORTH_SAYING && <Stat label="Chance of rain">{rain}%</Stat>}
-        <Stat label="Humidity">{Math.round(conditions.humidity)}%</Stat>
-        {air && (
-          <Stat label="Air quality">
-            <AirQualityValue air={air} />
-          </Stat>
-        )}
-        <Stat label="Last fetched">{fetchedOf(weather.at, now)}</Stat>
-      </dl>
+      <div className="fetched">{fetchedOf(weather.at, now)}</div>
     </section>
   );
 }

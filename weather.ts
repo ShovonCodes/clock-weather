@@ -2,7 +2,6 @@ import type { Air, Weather } from "./reading";
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
-const DAY_MS = 24 * HOUR_MS;
 
 export const RAIN_WORTH_SAYING = 20;
 
@@ -70,7 +69,9 @@ export function dayOf(days: Weather["days"], now: number): Weather["days"][numbe
   return days.filter((day) => day.at <= now).pop();
 }
 
-const AGO = new Intl.RelativeTimeFormat("en-US", { numeric: "always", style: "narrow" });
+export function shareOfDay(celsius: number, { low, high }: Weather["days"][number]): number {
+  return Math.max(0, Math.min(100, ((celsius - low) / (high - low)) * 100));
+}
 
 export function fetchedOf(at: number, now: number): string {
   const elapsed = Math.max(0, now - at);
@@ -78,12 +79,10 @@ export function fetchedOf(at: number, now: number): string {
     elapsed < MINUTE_MS
       ? "just now"
       : elapsed < HOUR_MS
-        ? AGO.format(-Math.floor(elapsed / MINUTE_MS), "minute")
-        : elapsed < DAY_MS
-          ? AGO.format(-Math.floor(elapsed / HOUR_MS), "hour")
-          : AGO.format(-Math.floor(elapsed / DAY_MS), "day");
+        ? `${Math.floor(elapsed / MINUTE_MS)}m ago`
+        : `${Math.floor(elapsed / HOUR_MS)}h ago`;
   const clock = new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-  return `${ago} (${clock})`;
+  return `Fetched ${ago} (${clock})`;
 }
 
 export function asWeather(value: unknown): Weather | null {
